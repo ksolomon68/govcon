@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Federal Opportunity Tracker — EVOBRAND</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:        #1a2332;
+      --navy-2:      #1f2d42;
+      --navy-3:      #243352;
+      --cyan:        #22c8e5;
+      --cyan-dim:    rgba(34,200,229,.15);
+      --gold:        #ffc800;
+      --gold-dim:    rgba(255,200,0,.15);
+      --purple:      #8b5cf6;
+      --purple-dim:  rgba(139,92,246,.15);
+      --gray:        #9ca3af;
+      --gray-dim:    rgba(156,163,175,.12);
+      --white:       #ffffff;
+      --text:        #e8edf4;
+      --text-muted:  #7e95b5;
+      --border:      rgba(255,255,255,.07);
+      --border-hi:   rgba(34,200,229,.3);
+      --danger:      #ef4444;
+      --danger-dim:  rgba(239,68,68,.15);
+      --warning:     #f59e0b;
+      --warning-dim: rgba(245,158,11,.15);
+      --success:     #10b981;
+      --success-dim: rgba(16,185,129,.15);
+      --radius:      10px;
+      --shadow:      0 4px 24px rgba(0,0,0,.35);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Montserrat', system-ui, sans-serif;
+      background: var(--navy);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Header ─────────────────────────────────────────────────────────── */
+    header {
+      background: var(--navy-2);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px; max-width: 1140px; margin: 0 auto; gap: 12px;
+    }
+    .logo { display: flex; flex-direction: column; line-height: 1.1; }
+    .logo-brand { font-size: 20px; font-weight: 800; letter-spacing: 1.5px; color: var(--white); }
+    .logo-brand span { color: var(--cyan); }
+    .logo-sub { font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .hdr-status { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); flex-wrap: wrap; }
+    .hdr-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
+    .hdr-dot.active { background: var(--success); }
+    .hdr-sep { opacity: .3; margin: 0 2px; }
+
+    .refresh-info {
+      font-size: 11px; color: var(--text-muted); white-space: nowrap;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-refresh {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text-muted); padding: 4px 10px; border-radius: 5px;
+      font-family: inherit; font-size: 11px; cursor: pointer; transition: all .2s;
+    }
+    .btn-refresh:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .btn-hdr {
+      background: var(--navy-3); border: 1px solid var(--border-hi);
+      color: var(--cyan); padding: 7px 13px; border-radius: 6px;
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: background .2s; white-space: nowrap;
+    }
+    .btn-hdr:hover { background: var(--cyan-dim); }
+
+    /* ── Settings Panel ─────────────────────────────────────────────────── */
+    .settings-panel {
+      background: var(--navy-2); border-bottom: 1px solid var(--border);
+      overflow: hidden; max-height: 0; transition: max-height .4s ease;
+    }
+    .settings-panel.open { max-height: 760px; }
+
+    .settings-inner {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 24px; padding: 20px 24px;
+      max-width: 1140px; margin: 0 auto;
+    }
+
+    .settings-section h3 {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.2px; color: var(--gold); margin-bottom: 14px;
+    }
+
+    .settings-field { margin-bottom: 14px; }
+    .settings-field label {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+      margin-bottom: 5px; text-transform: uppercase; letter-spacing: .6px;
+    }
+    .settings-field small { display: block; font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+
+    .key-row { display: flex; gap: 8px; }
+    .key-input {
+      flex: 1; background: var(--navy-3); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 12px; color: var(--text);
+      font-family: inherit; font-size: 13px; transition: border-color .2s;
+    }
+    .key-input:focus { outline: none; border-color: var(--cyan); }
+
+    .source-toggle {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--navy-3); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px; margin-bottom: 10px;
+      cursor: pointer; transition: border-color .2s;
+    }
+    .source-toggle:hover { border-color: var(--border-hi); }
+    .source-toggle input[type="checkbox"] { accent-color: var(--cyan); width: 15px; height: 15px; cursor: pointer; }
+
+    .source-toggle-info { flex: 1; }
+    .source-toggle-name { font-size: 13px; font-weight: 600; }
+    .source-toggle-sub  { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+    .no-key-tag {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .5px; color: var(--success);
+      background: var(--success-dim); border-radius: 3px; padding: 1px 5px;
+    }
+
+    .src-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--text-muted); flex-shrink: 0;
+    }
+    .src-dot.active { background: var(--success); box-shadow: 0 0 6px rgba(16,185,129,.5); }
+
+    .settings-footer {
+      grid-column: 1 / -1; display: flex; justify-content: flex-end;
+      padding-top: 4px; border-top: 1px solid var(--border);
+    }
+    .btn-save {
+      background: var(--cyan); color: var(--navy); border: none;
+      border-radius: 6px; padding: 8px 20px; font-family: inherit;
+      font-size: 12px; font-weight: 700; cursor: pointer; transition: opacity .2s;
+    }
+    .btn-save:hover { opacity: .85; }
+
+    /* ── Main ───────────────────────────────────────────────────────────── */
+    main { padding: 28px 20px 60px; max-width: 1140px; margin: 0 auto; }
+
+    /* ── Search Card ────────────────────────────────────────────────────── */
+    .search-card {
+      background: var(--navy-2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px 24px;
+      margin-bottom: 24px; box-shadow: var(--shadow);
+    }
+    .search-card h2 {
+      font-size: 13px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.2px; color: var(--gold); margin-bottom: 18px;
+    }
+
+    .naics-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px; margin-bottom: 18px;
+    }
+    .naics-checkbox {
+      display: flex; align-items: center; gap: 9px;
+      background: var(--navy-3); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 12px; cursor: pointer;
+      transition: border-color .2s, background .2s; user-select: none;
+    }
+    .naics-checkbox:hover  { border-color: var(--border-hi); }
+    .naics-checkbox.checked { border-color: var(--cyan); background: var(--cyan-dim); }
+    .naics-checkbox input[type="checkbox"] { accent-color: var(--cyan); width: 15px; height: 15px; flex-shrink: 0; cursor: pointer; }
+    .naics-code { font-size: 12px; font-weight: 700; color: var(--cyan); white-space: nowrap; }
+    .naics-name { font-size: 11px; color: var(--text-muted); line-height: 1.3; }
+
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+
+    .field-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 140px; }
+    .field-group label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .8px; }
+    .field-input, .field-select {
+      background: var(--navy-3); border: 1px solid var(--border);
+      border-radius: 6px; padding: 9px 12px; color: var(--text);
+      font-family: inherit; font-size: 13px; transition: border-color .2s;
+    }
+    .field-input:focus, .field-select:focus { outline: none; border-color: var(--cyan); }
+    .field-select option { background: var(--navy-2); }
+
+    .source-filter-row {
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      background: var(--navy-3); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 12px;
+    }
+    .source-check { display: flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; font-size: 12px; font-weight: 600; }
+    .source-check input { accent-color: var(--cyan); cursor: pointer; }
+
+    .btn-group { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+
+    .btn-search {
+      background: var(--gold); color: var(--navy); border: none;
+      border-radius: 6px; padding: 9px 22px; font-family: inherit;
+      font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: opacity .2s;
+    }
+    .btn-search:hover:not(:disabled) { opacity: .85; }
+    .btn-search:disabled { opacity: .45; cursor: not-allowed; }
+
+    .btn-export {
+      background: transparent; color: var(--cyan);
+      border: 1px solid var(--border-hi); border-radius: 6px;
+      padding: 9px 18px; font-family: inherit; font-size: 12px;
+      font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .2s;
+    }
+    .btn-export:hover:not(:disabled) { background: var(--cyan-dim); }
+    .btn-export:disabled { opacity: .35; cursor: not-allowed; }
+
+    /* ── Source warning bar ─────────────────────────────────────────────── */
+    .source-warn-bar {
+      display: none; background: var(--warning-dim);
+      border: 1px solid rgba(245,158,11,.25); border-radius: 8px;
+      padding: 10px 16px; margin-bottom: 18px;
+      font-size: 12px; color: var(--warning); gap: 12px; flex-wrap: wrap;
+    }
+    .source-warn-bar.visible { display: flex; }
+    .source-warn-item { display: flex; align-items: center; gap: 5px; }
+
+    /* ── Stats Rows ─────────────────────────────────────────────────────── */
+    .stats-section { margin-bottom: 18px; }
+
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 14px; margin-bottom: 10px;
+    }
+    .stats-row-2 {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--navy-2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 18px; text-align: center;
+    }
+    .stat-card-sm {
+      background: var(--navy-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; text-align: center;
+    }
+    .stat-number   { font-size: 30px; font-weight: 800; line-height: 1; margin-bottom: 5px; }
+    .stat-number-sm { font-size: 20px; font-weight: 800; line-height: 1; margin-bottom: 3px; }
+    .stat-label    { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; color: var(--text-muted); }
+    .stat-label-sm { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--text-muted); }
+
+    .stat-spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.15); border-top-color: currentColor; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; }
+
+    .stat-card.total    .stat-number { color: var(--cyan); }
+    .stat-card.urgent   .stat-number { color: var(--danger); }
+    .stat-card.soon     .stat-number { color: var(--warning); }
+    .stat-card.setaside .stat-number { color: var(--gold); }
+
+    .stat-card-sm.src-federal     .stat-number-sm { color: var(--cyan); }
+    .stat-card-sm.src-esbd        .stat-number-sm { color: var(--gold); }
+    .stat-card-sm.src-usaspending .stat-number-sm { color: var(--purple); }
+    .stat-card-sm.src-fpds        .stat-number-sm { color: var(--gray); }
+    .stat-card-sm.src-samatom     .stat-number-sm { color: var(--cyan); }
+
+    /* ── Results Header ─────────────────────────────────────────────────── */
+    .results-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .results-title { font-size: 13px; font-weight: 700; color: var(--text-muted); }
+    .results-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sort-label { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+    .sort-select {
+      background: var(--navy-2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 10px; color: var(--text);
+      font-family: inherit; font-size: 12px; cursor: pointer;
+    }
+    .sort-select:focus { outline: none; border-color: var(--cyan); }
+    .sort-select option { background: var(--navy-2); }
+    .filter-input {
+      background: var(--navy-2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 12px; color: var(--text);
+      font-family: inherit; font-size: 12px; width: 180px; transition: border-color .2s;
+    }
+    .filter-input:focus { outline: none; border-color: var(--cyan); }
+    .filter-input::placeholder { color: var(--text-muted); }
+
+    /* ── Opportunity Cards ──────────────────────────────────────────────── */
+    .results-list { display: flex; flex-direction: column; gap: 12px; }
+    .opp-card {
+      background: var(--navy-2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px;
+      box-shadow: var(--shadow); transition: border-color .2s, transform .15s;
+    }
+    .opp-card:hover { border-color: rgba(34,200,229,.22); transform: translateY(-1px); }
+    .opp-card.award-card:hover { border-color: rgba(139,92,246,.25); }
+
+    .opp-card-top {
+      display: flex; gap: 14px; align-items: flex-start;
+      justify-content: space-between; margin-bottom: 12px;
+    }
+    .opp-title { font-size: 14px; font-weight: 700; color: var(--white); flex: 1; line-height: 1.4; }
+    .opp-title a { color: inherit; }
+    .opp-title a:hover { color: var(--cyan); text-decoration: none; }
+
+    /* Deadline badge */
+    .deadline-badge {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 86px; padding: 8px 12px; border-radius: 8px; text-align: center;
+      flex-shrink: 0; line-height: 1.2;
+    }
+    .deadline-badge .days-count  { font-size: 20px; font-weight: 800; }
+    .deadline-badge .days-label  { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; opacity: .85; }
+    .deadline-badge .deadline-date { font-size: 10px; font-weight: 600; opacity: .8; margin-top: 2px; }
+    .deadline-badge.urgent  { background: var(--danger-dim);  color: var(--danger);  border: 1px solid rgba(239,68,68,.3); }
+    .deadline-badge.soon    { background: var(--warning-dim); color: var(--warning); border: 1px solid rgba(245,158,11,.3); }
+    .deadline-badge.ok      { background: var(--success-dim); color: var(--success); border: 1px solid rgba(16,185,129,.3); }
+    .deadline-badge.expired { background: rgba(255,255,255,.04); color: var(--text-muted); border: 1px solid var(--border); }
+    .deadline-badge.unknown { background: rgba(255,255,255,.04); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* Award amount badge (replaces deadline for award-intel cards) */
+    .award-badge {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 100px; padding: 8px 12px; border-radius: 8px; text-align: center;
+      flex-shrink: 0; line-height: 1.3;
+      background: var(--success-dim); border: 1px solid rgba(16,185,129,.3);
+    }
+    .award-badge .award-amt  { font-size: 15px; font-weight: 800; color: var(--success); }
+    .award-badge .award-lbl  { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--success); opacity: .8; margin-top: 2px; }
+
+    /* Badges row */
+    .opp-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    .badge {
+      font-size: 10px; font-weight: 700; padding: 3px 9px;
+      border-radius: 30px; text-transform: uppercase; letter-spacing: .6px;
+    }
+    .badge-naics    { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(34,200,229,.2); }
+    .badge-setaside { background: var(--gold-dim);  color: var(--gold); border: 1px solid rgba(255,200,0,.25); }
+    .badge-agency   { background: rgba(255,255,255,.05); color: var(--text-muted); border: 1px solid var(--border); font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 11px; }
+
+    /* Source badges */
+    .badge-src-federal     { background: var(--cyan-dim);   color: var(--cyan);   border: 1px solid rgba(34,200,229,.2); }
+    .badge-src-esbd        { background: var(--gold);       color: var(--navy);   border: none; }
+    .badge-src-usaspending { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(139,92,246,.25); }
+    .badge-src-fpds        { background: var(--gray-dim);   color: var(--gray);   border: 1px solid rgba(156,163,175,.2); }
+
+    /* Type badges */
+    .badge-type-bid   { background: var(--cyan-dim);   color: var(--cyan);   border: 1px solid rgba(34,200,229,.2); }
+    .badge-type-award { background: var(--success-dim); color: var(--success); border: 1px solid rgba(16,185,129,.3); }
+
+    .opp-footer {
+      display: flex; gap: 18px; flex-wrap: wrap;
+      font-size: 11px; color: var(--text-muted);
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .opp-footer span { display: flex; align-items: center; gap: 4px; }
+    .opp-footer strong { color: var(--text); }
+
+    /* ── State boxes ────────────────────────────────────────────────────── */
+    .state-box {
+      background: var(--navy-2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 48px 24px; text-align: center;
+    }
+    .state-icon  { font-size: 36px; margin-bottom: 12px; }
+    .state-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .state-msg   { font-size: 13px; color: var(--text-muted); max-width: 420px; margin: 0 auto; }
+    .state-box.error .state-title { color: var(--danger); }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block; width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,.25); border-top-color: var(--gold);
+      border-radius: 50%; animation: spin .7s linear infinite;
+      vertical-align: middle; margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Responsive ─────────────────────────────────────────────────────── */
+    @media (max-width: 800px) {
+      .settings-inner { grid-template-columns: 1fr; }
+      .settings-footer { grid-column: 1; }
+      .stats-row-2 { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .stats-row-2 { grid-template-columns: repeat(2, 1fr); }
+      .naics-grid { grid-template-columns: 1fr 1fr; }
+      .opp-card-top { flex-direction: column; }
+      .deadline-badge, .award-badge { flex-direction: row; gap: 8px; min-width: auto; width: 100%; justify-content: flex-start; padding: 8px 12px; }
+      .deadline-badge .days-count { font-size: 16px; }
+      .filter-input { width: 100%; }
+      .results-controls { width: 100%; }
+    }
+    @media (max-width: 480px) {
+      .naics-grid { grid-template-columns: 1fr; }
+      .toolbar { flex-direction: column; }
+      .btn-group { width: 100%; }
+      .btn-search, .btn-export { flex: 1; text-align: center; }
+      .header-inner { flex-wrap: wrap; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .stats-row-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────────── -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-brand">EVO<span>BRAND</span></div>
+      <div class="logo-sub">Federal Opportunity Tracker</div>
+    </div>
+    <div class="header-right">
+      <div class="hdr-status" id="hdrStatus">
+        <span class="hdr-dot" id="fedDot"></span> Federal
+        <span class="hdr-sep">·</span>
+        <span class="hdr-dot active" id="esdDot"></span> ESBD
+        <span class="hdr-sep">·</span>
+        <span class="hdr-dot active" id="usaDot"></span> USASpending
+        <span class="hdr-sep">·</span>
+        <span class="hdr-dot active" id="fpdsDot"></span> FPDS
+        <span class="hdr-sep">·</span>
+        <span class="hdr-dot active" id="atomDot"></span> SAM Atom
+      </div>
+      <div class="refresh-info" id="refreshInfo" style="display:none">
+        <span id="refreshLabel">—</span>
+        <button class="btn-refresh" onclick="rerunSearch()">↺ Refresh</button>
+      </div>
+      <button class="btn-hdr" onclick="toggleSettings()">⚙ Settings</button>
+    </div>
+  </div>
+</header>
+
+<!-- ── Settings Panel ───────────────────────────────────────────────────── -->
+<div class="settings-panel" id="settingsPanel">
+  <div class="settings-inner">
+
+    <!-- API Keys column -->
+    <div class="settings-section">
+      <h3>API Keys</h3>
+
+      <div class="settings-field">
+        <label><span class="src-dot" id="dotSam"></span> SAM.gov API Key</label>
+        <div class="key-row">
+          <input type="password" id="samKeyInput" class="key-input" placeholder="SAM.gov public API key…" autocomplete="off" />
+        </div>
+        <small>Fallback when no GovCon key is set. Free at sam.gov/profile/details</small>
+      </div>
+
+      <div class="settings-field">
+        <label><span class="src-dot" id="dotGovcon"></span> GovCon API Key (Federal)</label>
+        <div class="key-row">
+          <input type="password" id="govconKeyInput" class="key-input" placeholder="GovCon API key (preferred for federal)…" autocomplete="off" />
+        </div>
+        <small>If provided, GovCon is used instead of direct SAM.gov calls</small>
+      </div>
+    </div>
+
+    <!-- Active Sources column -->
+    <div class="settings-section">
+      <h3>Active Sources</h3>
+
+      <div class="source-toggle" onclick="toggleSettingsSource('federal')">
+        <input type="checkbox" id="settingsFederal" checked onclick="event.stopPropagation()" onchange="syncSettingsDots()" />
+        <div class="source-toggle-info">
+          <div class="source-toggle-name">Federal (SAM.gov / GovCon)</div>
+          <div class="source-toggle-sub">Requires SAM.gov or GovCon API key · Open bids</div>
+        </div>
+        <span class="src-dot" id="dotFedSrc"></span>
+      </div>
+
+      <div class="source-toggle" onclick="toggleSettingsSource('esbd')">
+        <input type="checkbox" id="settingsESBD" checked onclick="event.stopPropagation()" onchange="syncSettingsDots()" />
+        <div class="source-toggle-info">
+          <div class="source-toggle-name">Texas ESBD</div>
+          <div class="source-toggle-sub"><span class="no-key-tag">No API key</span> · Open bids · 6 keyword categories</div>
+        </div>
+        <span class="src-dot active" id="dotEsdSrc"></span>
+      </div>
+
+      <div class="source-toggle" onclick="toggleSettingsSource('usaspending')">
+        <input type="checkbox" id="settingsUSA" checked onclick="event.stopPropagation()" onchange="syncSettingsDots()" />
+        <div class="source-toggle-info">
+          <div class="source-toggle-name">USASpending.gov</div>
+          <div class="source-toggle-sub"><span class="no-key-tag">No API key</span> · Award intel · Last 12 months</div>
+        </div>
+        <span class="src-dot active" id="dotUsaSrc"></span>
+      </div>
+
+      <div class="source-toggle" onclick="toggleSettingsSource('fpds')">
+        <input type="checkbox" id="settingsFPDS" checked onclick="event.stopPropagation()" onchange="syncSettingsDots()" />
+        <div class="source-toggle-info">
+          <div class="source-toggle-name">FPDS-NG</div>
+          <div class="source-toggle-sub"><span class="no-key-tag">No API key</span> · Award intel · RSS feed</div>
+        </div>
+        <span class="src-dot active" id="dotFpdsSrc"></span>
+      </div>
+
+      <div class="source-toggle" onclick="toggleSettingsSource('samatom')">
+        <input type="checkbox" id="settingsSamAtom" checked onclick="event.stopPropagation()" onchange="syncSettingsDots()" />
+        <div class="source-toggle-info">
+          <div class="source-toggle-name">SAM.gov Atom Feed</div>
+          <div class="source-toggle-sub"><span class="no-key-tag">No API key</span> · Supplemental open bids</div>
+        </div>
+        <span class="src-dot active" id="dotAtomSrc"></span>
+      </div>
+    </div>
+
+    <div class="settings-footer">
+      <button class="btn-save" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main ─────────────────────────────────────────────────────────────── -->
+<main>
+
+  <!-- Search Card -->
+  <div class="search-card">
+    <h2>Search Opportunities</h2>
+    <div class="naics-grid" id="naicsGrid"></div>
+    <div class="toolbar">
+      <div class="field-group" style="flex:2;min-width:180px;">
+        <label for="keywordInput">Keyword (optional)</label>
+        <input type="text" id="keywordInput" class="field-input" placeholder="e.g. web development, branding…" />
+      </div>
+      <div class="field-group" style="min-width:180px;">
+        <label for="setAsideSelect">Set-Aside Filter</label>
+        <select id="setAsideSelect" class="field-select">
+          <option value="">All Set-Asides</option>
+          <option value="SBA">Small Business (SBA)</option>
+          <option value="8A">8(a) Program</option>
+          <option value="WOSB">Women-Owned (WOSB)</option>
+          <option value="EDWOSB">Econ. Disadv. WOSB</option>
+          <option value="HZC">HUBZone</option>
+          <option value="SDVOSB">Svc-Disabled Veteran (SDVOSB)</option>
+          <option value="VSB">Veteran-Owned (VSB)</option>
+        </select>
+      </div>
+      <div class="field-group" style="min-width:200px;flex:0 0 auto;">
+        <label>Filter Sources</label>
+        <div class="source-filter-row">
+          <label class="source-check">
+            <input type="checkbox" id="showFederal" checked onchange="applySortAndFilter()" />
+            <span style="color:var(--cyan)">Federal</span>
+          </label>
+          <label class="source-check">
+            <input type="checkbox" id="showESBD" checked onchange="applySortAndFilter()" />
+            <span style="color:var(--gold)">ESBD</span>
+          </label>
+          <label class="source-check">
+            <input type="checkbox" id="showUSA" checked onchange="applySortAndFilter()" />
+            <span style="color:var(--purple)">USASpending</span>
+          </label>
+          <label class="source-check">
+            <input type="checkbox" id="showFPDS" checked onchange="applySortAndFilter()" />
+            <span style="color:var(--gray)">FPDS</span>
+          </label>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn-search" id="searchBtn" onclick="runSearch()">Search</button>
+        <button class="btn-export" id="exportBtn" onclick="exportCSV()" disabled>Export CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Source warning bar -->
+  <div class="source-warn-bar" id="sourceWarnBar"></div>
+
+  <!-- Stats Section -->
+  <div class="stats-section">
+    <!-- Row 1: main KPIs -->
+    <div class="stats-row">
+      <div class="stat-card total">
+        <div class="stat-number" id="statTotal">—</div>
+        <div class="stat-label">Total Results</div>
+      </div>
+      <div class="stat-card urgent">
+        <div class="stat-number" id="statUrgent">—</div>
+        <div class="stat-label">Closing ≤ 7 Days</div>
+      </div>
+      <div class="stat-card soon">
+        <div class="stat-number" id="statSoon">—</div>
+        <div class="stat-label">Closing ≤ 30 Days</div>
+      </div>
+      <div class="stat-card setaside">
+        <div class="stat-number" id="statSetAside">—</div>
+        <div class="stat-label">With Set-Aside</div>
+      </div>
+    </div>
+    <!-- Row 2: per-source breakdown -->
+    <div class="stats-row-2">
+      <div class="stat-card-sm src-federal">
+        <div class="stat-number-sm" id="srcStatFederal">—</div>
+        <div class="stat-label-sm">Federal</div>
+      </div>
+      <div class="stat-card-sm src-esbd">
+        <div class="stat-number-sm" id="srcStatEsbd">—</div>
+        <div class="stat-label-sm">Texas ESBD</div>
+      </div>
+      <div class="stat-card-sm src-usaspending">
+        <div class="stat-number-sm" id="srcStatUsa">—</div>
+        <div class="stat-label-sm">USASpending</div>
+      </div>
+      <div class="stat-card-sm src-fpds">
+        <div class="stat-number-sm" id="srcStatFpds">—</div>
+        <div class="stat-label-sm">FPDS</div>
+      </div>
+      <div class="stat-card-sm src-samatom">
+        <div class="stat-number-sm" id="srcStatAtom">—</div>
+        <div class="stat-label-sm">SAM Atom</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results header -->
+  <div class="results-header">
+    <div class="results-title" id="resultsTitle">Configure your API key in Settings, then click Search.</div>
+    <div class="results-controls">
+      <span class="sort-label">Sort by</span>
+      <select class="sort-select" id="sortSelect" onchange="applySortAndFilter()">
+        <option value="deadline">Deadline</option>
+        <option value="posted">Posted Date</option>
+        <option value="agency">Agency</option>
+        <option value="amount">Award Amount</option>
+      </select>
+      <input type="text" id="clientFilter" class="filter-input" placeholder="Filter results…" oninput="applySortAndFilter()" />
+    </div>
+  </div>
+
+  <div id="resultsList" class="results-list"></div>
+
+</main>
+
+<script>
+// ── Constants ─────────────────────────────────────────────────────────────
+const NAICS = [
+  { code: '541511', label: 'Custom Computer Programming' },
+  { code: '541512', label: 'Computer Systems Design' },
+  { code: '541519', label: 'Other Computer Related Services' },
+  { code: '541613', label: 'Marketing Consulting' },
+  { code: '541810', label: 'Advertising Agencies' },
+  { code: '541430', label: 'Graphic Design Services' },
+];
+const NAICS_MAP = Object.fromEntries(NAICS.map(n => [n.code, n.label]));
+
+const SOURCE_LABELS = {
+  federal:     'Federal',
+  esbd:        'Texas ESBD',
+  usaspending: 'USASpending',
+  fpds:        'FPDS',
+  samatom:     'SAM Atom',
+};
+
+// ── State ─────────────────────────────────────────────────────────────────
+let allResults       = [];
+let filteredResults  = [];
+let lastSourceStats  = {};
+let lastSearchParams = null;
+let lastRefreshedAt  = null;
+
+// ── Init ──────────────────────────────────────────────────────────────────
+(function init() {
+  buildNaicsGrid();
+  loadSettings();
+  syncSettingsDots();
+  document.getElementById('keywordInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') runSearch();
+  });
+  setInterval(updateRefreshLabel, 30000);
+})();
+
+// ── Settings ──────────────────────────────────────────────────────────────
+function toggleSettings() {
+  const p    = document.getElementById('settingsPanel');
+  const open = p.classList.toggle('open');
+  if (open) {
+    document.getElementById('samKeyInput').value    = localStorage.getItem('samApiKey')    || '';
+    document.getElementById('govconKeyInput').value = localStorage.getItem('govconApiKey') || '';
+    const srcs = getSavedSources();
+    document.getElementById('settingsFederal').checked  = srcs.federal    !== false;
+    document.getElementById('settingsESBD').checked     = srcs.esbd       !== false;
+    document.getElementById('settingsUSA').checked      = srcs.usaspending !== false;
+    document.getElementById('settingsFPDS').checked     = srcs.fpds       !== false;
+    document.getElementById('settingsSamAtom').checked  = srcs.samatom    !== false;
+    syncSettingsDots();
+  }
+}
+
+function getSavedSources() {
+  try { return JSON.parse(localStorage.getItem('settingsSources') || '{}'); }
+  catch { return {}; }
+}
+
+function saveSettings() {
+  const samKey    = document.getElementById('samKeyInput').value.trim();
+  const govconKey = document.getElementById('govconKeyInput').value.trim();
+
+  if (samKey)    localStorage.setItem('samApiKey',    samKey);
+  else           localStorage.removeItem('samApiKey');
+  if (govconKey) localStorage.setItem('govconApiKey', govconKey);
+  else           localStorage.removeItem('govconApiKey');
+
+  localStorage.setItem('settingsSources', JSON.stringify({
+    federal:     document.getElementById('settingsFederal').checked,
+    esbd:        document.getElementById('settingsESBD').checked,
+    usaspending: document.getElementById('settingsUSA').checked,
+    fpds:        document.getElementById('settingsFPDS').checked,
+    samatom:     document.getElementById('settingsSamAtom').checked,
+  }));
+
+  syncSettingsDots();
+  document.getElementById('settingsPanel').classList.remove('open');
+}
+
+function loadSettings() {
+  const srcs = getSavedSources();
+  document.getElementById('settingsFederal').checked  = srcs.federal    !== false;
+  document.getElementById('settingsESBD').checked     = srcs.esbd       !== false;
+  document.getElementById('settingsUSA').checked      = srcs.usaspending !== false;
+  document.getElementById('settingsFPDS').checked     = srcs.fpds       !== false;
+  document.getElementById('settingsSamAtom').checked  = srcs.samatom    !== false;
+}
+
+function toggleSettingsSource(src) {
+  const map = { federal: 'settingsFederal', esbd: 'settingsESBD', usaspending: 'settingsUSA', fpds: 'settingsFPDS', samatom: 'settingsSamAtom' };
+  const cb = document.getElementById(map[src]);
+  if (cb) { cb.checked = !cb.checked; syncSettingsDots(); }
+}
+
+function syncSettingsDots() {
+  const samKey     = localStorage.getItem('samApiKey');
+  const govconKey  = localStorage.getItem('govconApiKey');
+  const hasFed     = !!(samKey || govconKey);
+  const fedEnabled = document.getElementById('settingsFederal').checked;
+  const esdEnabled = document.getElementById('settingsESBD').checked;
+  const usaEnabled = document.getElementById('settingsUSA').checked;
+  const fpdsEnabled = document.getElementById('settingsFPDS').checked;
+  const atomEnabled = document.getElementById('settingsSamAtom').checked;
+
+  setDot('dotSam',     !!samKey);
+  setDot('dotGovcon',  !!govconKey);
+  setDot('dotFedSrc',  hasFed && fedEnabled);
+  setDot('dotEsdSrc',  esdEnabled);
+  setDot('dotUsaSrc',  usaEnabled);
+  setDot('dotFpdsSrc', fpdsEnabled);
+  setDot('dotAtomSrc', atomEnabled);
+
+  setDot('fedDot',  hasFed && fedEnabled);
+  setDot('esdDot',  esdEnabled);
+  setDot('usaDot',  usaEnabled);
+  setDot('fpdsDot', fpdsEnabled);
+  setDot('atomDot', atomEnabled);
+}
+
+function setDot(id, active) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('active', active);
+}
+
+// ── NAICS Checkboxes ──────────────────────────────────────────────────────
+function buildNaicsGrid() {
+  document.getElementById('naicsGrid').innerHTML = NAICS.map(n => `
+    <label class="naics-checkbox checked" id="lbl-${n.code}" onclick="toggleNaics(this)">
+      <input type="checkbox" value="${n.code}" checked onchange="syncNaicsLabel(this)" />
+      <div>
+        <div class="naics-code">${n.code}</div>
+        <div class="naics-name">${n.label}</div>
+      </div>
+    </label>`).join('');
+}
+
+function toggleNaics(label) {
+  const cb = label.querySelector('input');
+  cb.checked = !cb.checked;
+  label.classList.toggle('checked', cb.checked);
+}
+function syncNaicsLabel(cb) { cb.closest('.naics-checkbox').classList.toggle('checked', cb.checked); }
+function selectedNaics() { return [...document.querySelectorAll('#naicsGrid input:checked')].map(c => c.value); }
+
+// ── Search ────────────────────────────────────────────────────────────────
+async function runSearch(forceRefresh) {
+  const samKey    = localStorage.getItem('samApiKey')    || '';
+  const govconKey = localStorage.getItem('govconApiKey') || '';
+  const srcs      = getSavedSources();
+
+  const fedEnabled  = srcs.federal    !== false;
+  const esdEnabled  = srcs.esbd       !== false;
+  const usaEnabled  = srcs.usaspending !== false;
+  const fpdsEnabled = srcs.fpds       !== false;
+  const atomEnabled = srcs.samatom    !== false;
+
+  if (fedEnabled && !samKey && !govconKey) {
+    showError('No Federal API Key', 'Open ⚙ Settings, paste your SAM.gov or GovCon API key, then click Save Settings.');
+    toggleSettings();
+    return;
+  }
+
+  const codes = selectedNaics();
+  if (!codes.length) {
+    showError('No NAICS Codes Selected', 'Select at least one NAICS code to search.');
+    return;
+  }
+
+  const keyword  = document.getElementById('keywordInput').value.trim();
+  const setAside = document.getElementById('setAsideSelect').value;
+
+  const activeSources = [];
+  if (fedEnabled)  activeSources.push('federal');
+  if (esdEnabled)  activeSources.push('esbd');
+  if (usaEnabled)  activeSources.push('usaspending');
+  if (fpdsEnabled) activeSources.push('fpds');
+  if (atomEnabled) activeSources.push('samatom');
+
+  if (!activeSources.length) {
+    showError('No Sources Enabled', 'Enable at least one source in ⚙ Settings.');
+    return;
+  }
+
+  const params = new URLSearchParams({ naics: codes.join(','), sources: activeSources.join(',') });
+  if (samKey)    params.set('samKey',    samKey);
+  if (govconKey) params.set('govconKey', govconKey);
+  if (keyword)   params.set('keyword',   keyword);
+  if (setAside)  params.set('setAside',  setAside);
+  if (forceRefresh) params.set('_bust', Date.now());
+
+  lastSearchParams = params.toString();
+  setLoading(true, activeSources);
+
+  try {
+    const res  = await fetch(`/api/opportunities?${params}`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      showError(data.error || `HTTP ${res.status}`, 'Check your API key and try again.');
+      return;
+    }
+
+    allResults      = data.results || [];
+    lastSourceStats = data.sourceStats || {};
+
+    if (data.cachedAt) {
+      lastRefreshedAt = new Date(data.cachedAt);
+      updateRefreshLabel();
+      document.getElementById('refreshInfo').style.display = 'flex';
+    }
+
+    showSourceWarnings(data.sourceErrors, data.fromCache);
+    applySortAndFilter();
+    updateStats();
+    document.getElementById('exportBtn').disabled = allResults.length === 0;
+  } catch (err) {
+    showError('Network Error', `Could not reach the server: ${err.message}`);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function rerunSearch() {
+  runSearch(true);
+}
+
+// ── Refresh label ─────────────────────────────────────────────────────────
+function updateRefreshLabel() {
+  if (!lastRefreshedAt) return;
+  const mins = Math.round((Date.now() - lastRefreshedAt.getTime()) / 60000);
+  const label = mins < 1 ? 'Just refreshed'
+              : mins === 1 ? '1 min ago'
+              : `${mins} mins ago`;
+  document.getElementById('refreshLabel').textContent = label;
+}
+
+// ── Source warnings ───────────────────────────────────────────────────────
+function showSourceWarnings(sourceErrors, fromCache) {
+  const bar = document.getElementById('sourceWarnBar');
+  const items = [];
+
+  if (fromCache) items.push(`<span class="source-warn-item">💾 Showing cached results — click ↺ Refresh for fresh data</span>`);
+
+  if (sourceErrors && Object.keys(sourceErrors).length) {
+    for (const [src, errs] of Object.entries(sourceErrors)) {
+      const lbl = SOURCE_LABELS[src] || src;
+      items.push(`<span class="source-warn-item">⚠ <strong>${lbl}</strong>: ${esc(Array.isArray(errs) ? errs[0] : errs)}</span>`);
+    }
+  }
+
+  if (!items.length) { bar.classList.remove('visible'); bar.innerHTML = ''; return; }
+  bar.innerHTML = items.join('');
+  bar.classList.add('visible');
+}
+
+// ── Sort & Filter ─────────────────────────────────────────────────────────
+function applySortAndFilter() {
+  const query   = document.getElementById('clientFilter').value.toLowerCase().trim();
+  const sortBy  = document.getElementById('sortSelect').value;
+  const showFed = document.getElementById('showFederal').checked;
+  const showEsd = document.getElementById('showESBD').checked;
+  const showUsa = document.getElementById('showUSA').checked;
+  const showFpds = document.getElementById('showFPDS').checked;
+
+  let list = allResults.filter(o => {
+    const isFed  = o.source && o.source.startsWith('Federal');
+    const isEsd  = o.source === 'Texas ESBD';
+    const isUsa  = o.source === 'USASpending';
+    const isFpds = o.source === 'FPDS';
+    if (isFed  && !showFed)  return false;
+    if (isEsd  && !showEsd)  return false;
+    if (isUsa  && !showUsa)  return false;
+    if (isFpds && !showFpds) return false;
+    return true;
+  });
+
+  if (query) {
+    list = list.filter(o =>
+      (o.title || '').toLowerCase().includes(query) ||
+      (o.fullParentPathName || '').toLowerCase().includes(query) ||
+      (o.naicsCode || '').includes(query) ||
+      (NAICS_MAP[o.naicsCode] || '').toLowerCase().includes(query) ||
+      (o.solicitationNumber || '').toLowerCase().includes(query) ||
+      (o.typeOfSetAsideDescription || '').toLowerCase().includes(query) ||
+      (o.source || '').toLowerCase().includes(query)
+    );
+  }
+
+  list.sort((a, b) => {
+    if (sortBy === 'deadline') return sortDate(a.responseDeadLine) - sortDate(b.responseDeadLine);
+    if (sortBy === 'posted')   return sortDate(b.postedDate)       - sortDate(a.postedDate);
+    if (sortBy === 'agency')   return (a.fullParentPathName || '').localeCompare(b.fullParentPathName || '');
+    if (sortBy === 'amount')   return (b.awardAmount || 0) - (a.awardAmount || 0);
+    return 0;
+  });
+
+  filteredResults = list;
+  renderResults();
+  updateResultsTitle();
+}
+
+function sortDate(s) {
+  if (!s) return Infinity;
+  const d = new Date(s);
+  return isNaN(d) ? Infinity : d.getTime();
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────
+function updateStats() {
+  const now = Date.now();
+  let urgent = 0, soon = 0, withSet = 0;
+
+  for (const o of allResults) {
+    const dl = o.responseDeadLine ? new Date(o.responseDeadLine) : null;
+    if (dl && !isNaN(dl)) {
+      const d = Math.ceil((dl - now) / 86400000);
+      if (d > 0 && d <= 7)  urgent++;
+      if (d > 0 && d <= 30) soon++;
+    }
+    if (o.typeOfSetAside && o.typeOfSetAside.trim() && o.typeOfSetAside !== 'NONE') withSet++;
+  }
+
+  document.getElementById('statTotal').textContent    = allResults.length;
+  document.getElementById('statUrgent').textContent   = urgent;
+  document.getElementById('statSoon').textContent     = soon;
+  document.getElementById('statSetAside').textContent = withSet;
+
+  // Per-source row — show spinner while source is null, number when present
+  function srcVal(id, key) {
+    const el  = document.getElementById(id);
+    const val = lastSourceStats[key];
+    el.innerHTML = val != null ? val : '<span class="stat-spinner"></span>';
+  }
+  srcVal('srcStatFederal', 'federal');
+  srcVal('srcStatEsbd',    'esbd');
+  srcVal('srcStatUsa',     'usaspending');
+  srcVal('srcStatFpds',    'fpds');
+  srcVal('srcStatAtom',    'samatom');
+}
+
+function updateResultsTitle() {
+  const q = document.getElementById('clientFilter').value.trim();
+  let t = `Showing ${filteredResults.length} of ${allResults.length} result${allResults.length !== 1 ? 's' : ''}`;
+  if (q) t += ` matching "${q}"`;
+  document.getElementById('resultsTitle').textContent = t;
+}
+
+// ── Render ────────────────────────────────────────────────────────────────
+function renderResults() {
+  const el = document.getElementById('resultsList');
+
+  if (!allResults.length) {
+    el.innerHTML = `<div class="state-box"><div class="state-icon">🔭</div>
+      <div class="state-title">No results yet</div>
+      <div class="state-msg">Select NAICS codes, configure your API key in ⚙ Settings, and click Search.</div></div>`;
+    return;
+  }
+  if (!filteredResults.length) {
+    el.innerHTML = `<div class="state-box"><div class="state-icon">🔍</div>
+      <div class="state-title">No matches</div>
+      <div class="state-msg">No results match your current filter. Try a different keyword or enable more sources.</div></div>`;
+    return;
+  }
+
+  el.innerHTML = filteredResults.map(renderCard).join('');
+}
+
+function isAwardSource(src) {
+  return src === 'USASpending' || src === 'FPDS';
+}
+
+function sourceBadgeClass(src) {
+  if (!src) return 'badge-src-federal';
+  if (src.startsWith('Federal')) return 'badge-src-federal';
+  if (src === 'Texas ESBD')      return 'badge-src-esbd';
+  if (src === 'USASpending')     return 'badge-src-usaspending';
+  if (src === 'FPDS')            return 'badge-src-fpds';
+  return 'badge-src-federal';
+}
+
+function sourceBadgeLabel(src) {
+  if (!src) return 'SAM.gov';
+  if (src === 'Federal (SAM.gov)') return 'SAM.gov';
+  if (src === 'Federal (GovCon)')  return 'GovCon';
+  if (src === 'Texas ESBD')        return 'Texas ESBD';
+  if (src === 'USASpending')       return 'USASpending';
+  if (src === 'FPDS')              return 'FPDS';
+  return src;
+}
+
+function fmtMoney(n) {
+  if (n == null || isNaN(n)) return '—';
+  if (n >= 1e9) return '$' + (n / 1e9).toFixed(1) + 'B';
+  if (n >= 1e6) return '$' + (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return '$' + Math.round(n / 1e3).toLocaleString() + 'K';
+  return '$' + Math.round(n).toLocaleString();
+}
+
+function renderCard(o) {
+  const title    = esc(o.title || 'Untitled');
+  const agency   = esc(formatAgency(o.fullParentPathName));
+  const naics    = esc(o.naicsCode || '');
+  const naicsLbl = esc(NAICS_MAP[o.naicsCode] || (o.source === 'Texas ESBD' ? 'Texas State Contract' : o.naicsCode || ''));
+  const setAside = esc(o.typeOfSetAsideDescription || '');
+  const posted   = formatDate(o.postedDate);
+  const solNum   = esc(o.solicitationNumber || '');
+  const link     = o.uiLink || (o.noticeId ? `https://sam.gov/opp/${o.noticeId}/view` : '#');
+  const source   = o.source || '';
+  const isAward  = isAwardSource(source);
+
+  const srcCls = sourceBadgeClass(source);
+  const srcLbl = sourceBadgeLabel(source);
+  const typeCls = isAward ? 'badge-type-award' : 'badge-type-bid';
+  const typeLbl = isAward ? 'Award Intel' : 'Open Bid';
+
+  // Right-side badge: deadline for bids, amount for awards
+  let rightBadge;
+  if (isAward) {
+    const amt = fmtMoney(o.awardAmount);
+    rightBadge = `
+      <div class="award-badge">
+        <span class="award-amt">${amt}</span>
+        <span class="award-lbl">Award Intel</span>
+      </div>`;
+  } else {
+    const { cls, daysText, dateText } = deadlineInfo(o.responseDeadLine);
+    rightBadge = `
+      <div class="deadline-badge ${cls}">
+        <span class="days-count">${daysText}</span>
+        <span class="days-label">days left</span>
+        <span class="deadline-date">${dateText}</span>
+      </div>`;
+  }
+
+  return `
+    <div class="opp-card${isAward ? ' award-card' : ''}">
+      <div class="opp-card-top">
+        <div class="opp-title">
+          ${link !== '#' ? `<a href="${esc(link)}" target="_blank" rel="noopener">${title}</a>` : title}
+        </div>
+        ${rightBadge}
+      </div>
+      <div class="opp-meta">
+        <span class="badge ${srcCls}">${esc(srcLbl)}</span>
+        <span class="badge ${typeCls}">${typeLbl}</span>
+        ${agency   ? `<span class="badge badge-agency">${agency}</span>` : ''}
+        ${naics    ? `<span class="badge badge-naics">${naics}${naicsLbl ? ' — ' + naicsLbl : ''}</span>` : ''}
+        ${setAside && setAside !== 'NONE' ? `<span class="badge badge-setaside">${setAside}</span>` : ''}
+      </div>
+      <div class="opp-footer">
+        ${isAward
+          ? `<span>Period of Performance <strong>${posted}</strong></span>`
+          : `<span>Posted <strong>${posted}</strong></span>`
+        }
+        ${solNum ? `<span>${isAward ? 'Award ID' : 'Solicitation'} <strong>${solNum}</strong></span>` : ''}
+        ${link !== '#' ? `<span><a href="${esc(link)}" target="_blank" rel="noopener">View listing →</a></span>` : ''}
+      </div>
+    </div>`;
+}
+
+function deadlineInfo(deadline) {
+  if (!deadline) return { cls: 'unknown', daysText: '—', dateText: 'No deadline' };
+  const d = new Date(deadline);
+  if (isNaN(d)) return { cls: 'unknown', daysText: '—', dateText: 'Unknown' };
+  const days    = Math.ceil((d - Date.now()) / 86400000);
+  const dateText = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  if (days <= 0)  return { cls: 'expired', daysText: '0',           dateText };
+  if (days <= 7)  return { cls: 'urgent',  daysText: String(days),  dateText };
+  if (days <= 30) return { cls: 'soon',    daysText: String(days),  dateText };
+  return              { cls: 'ok',     daysText: String(days),  dateText };
+}
+
+// ── Utilities ─────────────────────────────────────────────────────────────
+function formatAgency(path) {
+  if (!path) return '';
+  const parts = path.split('.').map(p => p.trim()).filter(Boolean);
+  return parts[parts.length - 1] || path;
+}
+function formatDate(s) {
+  if (!s) return '—';
+  const d = new Date(s);
+  if (isNaN(d)) return s;
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Loading / Error ───────────────────────────────────────────────────────
+function setLoading(on, activeSources) {
+  const btn = document.getElementById('searchBtn');
+  const lst = document.getElementById('resultsList');
+
+  if (on) {
+    btn.disabled  = true;
+    btn.innerHTML = '<span class="spinner"></span>Searching…';
+    const srcList = (activeSources || []).join(', ') || 'all sources';
+    lst.innerHTML = `<div class="state-box">
+      <div class="state-icon" style="animation:spin 1s linear infinite;display:inline-block">⟳</div>
+      <div class="state-title">Searching all sources…</div>
+      <div class="state-msg">Querying ${esc(srcList)} in parallel. May take 10–20 seconds.</div>
+    </div>`;
+    document.getElementById('exportBtn').disabled = true;
+    document.getElementById('sourceWarnBar').classList.remove('visible');
+
+    // Show spinners in per-source stat row
+    ['srcStatFederal','srcStatEsbd','srcStatUsa','srcStatFpds','srcStatAtom'].forEach(id => {
+      document.getElementById(id).innerHTML = '<span class="stat-spinner" style="color:var(--text-muted)"></span>';
+    });
+  } else {
+    btn.disabled  = false;
+    btn.innerHTML = 'Search';
+  }
+}
+
+function showError(title, msg) {
+  document.getElementById('resultsList').innerHTML = `
+    <div class="state-box error">
+      <div class="state-icon">⚠</div>
+      <div class="state-title">${esc(title)}</div>
+      <div class="state-msg">${esc(msg)}</div>
+    </div>`;
+  document.getElementById('resultsTitle').textContent = 'Search failed.';
+  allResults = []; filteredResults = [];
+  ['statTotal','statUrgent','statSoon','statSetAside'].forEach(id => {
+    document.getElementById(id).textContent = '—';
+  });
+  ['srcStatFederal','srcStatEsbd','srcStatUsa','srcStatFpds','srcStatAtom'].forEach(id => {
+    document.getElementById(id).textContent = '—';
+  });
+}
+
+// ── CSV Export ────────────────────────────────────────────────────────────
+function exportCSV() {
+  if (!filteredResults.length) return;
+
+  const headers = [
+    'Title','Agency','NAICS Code','NAICS Label','Set-Aside',
+    'Type','Posted Date','Response Deadline',
+    'Award Amount','Solicitation / Award ID','Source','Link',
+  ];
+
+  const rows = filteredResults.map(o => [
+    o.title || '',
+    formatAgency(o.fullParentPathName),
+    o.naicsCode || '',
+    NAICS_MAP[o.naicsCode] || (o.source === 'Texas ESBD' ? 'Texas State Contract' : ''),
+    o.typeOfSetAsideDescription || '',
+    isAwardSource(o.source) ? 'Award Intel' : 'Open Bid',
+    formatDate(o.postedDate),
+    formatDate(o.responseDeadLine),
+    o.awardAmount != null ? o.awardAmount : '',
+    o.solicitationNumber || '',
+    o.source || '',
+    o.uiLink || (o.noticeId ? `https://sam.gov/opp/${o.noticeId}/view` : ''),
+  ]);
+
+  const csv = [headers, ...rows]
+    .map(row => row.map(c => `"${String(c).replace(/"/g,'""')}"`).join(','))
+    .join('\r\n');
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `evobrand-opportunities-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
